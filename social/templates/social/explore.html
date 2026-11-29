@@ -1,0 +1,69 @@
+{% extends 'social/base.html' %}
+
+{% block title %}Explore — Discover on Connectly{% endblock %}
+
+{% block content %}
+<div class="explore-header">
+    <h1>Explore the Community</h1>
+    <p>Discover creative projects, campus highlights, and trending updates from everyone on Connectly.</p>
+</div>
+
+{% if posts %}
+<div class="explore-grid">
+    {% for post in posts %}
+    <article class="explore-card">
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="Post image by @{{ post.user.username }}" class="explore-card-image" loading="lazy">
+        {% endif %}
+        <div class="explore-card-body">
+            <p class="explore-card-text">{{ post.caption }}</p>
+
+            <div class="explore-card-footer">
+                <a href="{% url 'profile' post.user.username %}" class="explore-user-tag">
+                    {% if post.user.profile.profile_image %}
+                        <img src="{{ post.user.profile.profile_image.url }}" alt="{{ post.user.username }}" class="avatar-micro">
+                    {% else %}
+                        <span class="avatar-initials-micro">{{ post.user.username|first|upper }}</span>
+                    {% endif %}
+                    <span>@{{ post.user.username }}</span>
+                </a>
+
+                {% if user.is_authenticated %}
+                <form action="{% url 'like_post' post.id %}" method="POST" class="like-form" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-like {% if post.id in user_liked_ids %}liked{% endif %}" style="padding: 0.2rem 0.4rem; font-size: 0.8rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <span class="likes-counter">{{ post.total_likes }}</span>
+                    </button>
+                </form>
+                {% else %}
+                <span class="explore-likes-count">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span>{{ post.total_likes }}</span>
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+    </svg>
+    <h3>Nothing to explore yet</h3>
+    <p>Be the first member to publish a post and inspire the community!</p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'create_post' %}" class="btn btn-primary">Create Post</a>
+    {% else %}
+        <a href="{% url 'signup' %}" class="btn btn-primary">Sign Up Now</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

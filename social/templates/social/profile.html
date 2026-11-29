@@ -1,0 +1,152 @@
+{% extends 'social/base.html' %}
+
+{% block title %}@{{ target_user.username }} — Connectly Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- User Profile Header Card -->
+    <section class="card profile-card">
+        <div class="profile-hero">
+            <!-- Profile Avatar -->
+            {% if target_profile.profile_image %}
+                <img src="{{ target_profile.profile_image.url }}" alt="{{ target_user.username }}" class="avatar-large">
+            {% else %}
+                <div class="avatar-initials-large">
+                    {{ target_user.username|first|upper }}
+                </div>
+            {% endif %}
+
+            <!-- Profile Info & Meta -->
+            <div class="profile-details">
+                <div class="profile-top-row">
+                    <div>
+                        <h1 class="profile-username">@{{ target_user.username }}</h1>
+                        {% if target_user.get_full_name %}
+                            <div style="color: var(--text-muted); font-size: 0.95rem;">{{ target_user.get_full_name }}</div>
+                        {% endif %}
+                    </div>
+
+                    {% if is_owner %}
+                        <a href="{% url 'edit_profile' %}" class="btn btn-secondary btn-sm">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20h9"></path>
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                            </svg>
+                            <span>Edit Profile</span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Stats Row -->
+                <div class="profile-stats-row">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ post_count }}</span>
+                        <span>{% if post_count == 1 %}post{% else %}posts{% endif %}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ likes_received }}</span>
+                        <span>{% if likes_received == 1 %}like received{% else %}likes received{% endif %}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Joined {{ target_user.date_joined|date:"M Y" }}</span>
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                <div class="profile-bio {% if not target_profile.bio %}empty{% endif %}">
+                    {% if target_profile.bio %}
+                        {{ target_profile.bio }}
+                    {% else %}
+                        {% if is_owner %}
+                            You haven't added a bio yet. Click "Edit Profile" to tell others about yourself!
+                        {% else %}
+                            No bio provided yet.
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Post Gallery Section -->
+    <section>
+        <div class="profile-gallery-header">
+            <h2 class="profile-gallery-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Posts</span>
+                <span style="font-size: 0.9rem; font-weight: 500; color: var(--text-muted);">({{ post_count }})</span>
+            </h2>
+
+            {% if is_owner %}
+            <a href="{% url 'create_post' %}" class="btn btn-sm btn-primary">
+                + New Post
+            </a>
+            {% endif %}
+        </div>
+
+        {% if posts %}
+        <div class="explore-grid">
+            {% for post in posts %}
+            <article class="explore-card">
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="Post image" class="explore-card-image" loading="lazy">
+                {% endif %}
+                <div class="explore-card-body">
+                    <p class="explore-card-text">{{ post.caption }}</p>
+
+                    <div class="explore-card-footer">
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">
+                            {{ post.created_at|date:"M d, Y" }}
+                        </span>
+
+                        {% if user.is_authenticated %}
+                        <form action="{% url 'like_post' post.id %}" method="POST" class="like-form" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-like {% if post.id in user_liked_ids %}liked{% endif %}" style="padding: 0.2rem 0.4rem; font-size: 0.8rem;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                                <span class="likes-counter">{{ post.total_likes }}</span>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="explore-likes-count">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                            <span>{{ post.total_likes }}</span>
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <h3>No posts published yet</h3>
+            <p>
+                {% if is_owner %}
+                    You haven't created any posts yet. Start sharing with the Connectly community!
+                {% else %}
+                    @{{ target_user.username }} hasn't published any posts yet.
+                {% endif %}
+            </p>
+            {% if is_owner %}
+                <a href="{% url 'create_post' %}" class="btn btn-primary">Create Your First Post</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

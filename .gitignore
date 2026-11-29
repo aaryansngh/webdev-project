@@ -1,0 +1,53 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Database (local dev data)
+db.sqlite3
+db.sqlite3-journal
+
+# Media uploads (user-generated content)
+media/posts/*
+media/profiles/*
+!media/posts/.gitkeep
+!media/profiles/.gitkeep
+
+# Static files collected
+staticfiles/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Distribution / packaging
+connectly_project.zip
+*.egg-info/
+dist/
+build/
+
+# Misc
+*.log
+*.pot
+*.bak

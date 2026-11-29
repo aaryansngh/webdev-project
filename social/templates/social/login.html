@@ -1,0 +1,71 @@
+{% extends 'social/base.html' %}
+
+{% block title %}Log In — Connectly{% endblock %}
+
+{% block content %}
+<div class="form-card-container">
+    <div class="card form-card">
+        <div class="form-header">
+            <div style="display: flex; justify-content: center; margin-bottom: 1rem;">
+                <span class="brand-icon" style="width: 44px; height: 44px; border-radius: 12px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                </span>
+            </div>
+            <h1>Welcome back</h1>
+            <p>Log in to your Connectly account to see your feed and updates.</p>
+        </div>
+
+        <form method="POST" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert-card alert-error" style="margin-bottom: 1.25rem;">
+                <div>
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <ul class="form-errors">
+                    {% for error in form.username.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <ul class="form-errors">
+                    {% for error in form.password.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </div>
+
+            <div class="form-footer-link">
+                Don't have an account? <a href="{% url 'signup' %}">Sign up for Connectly</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

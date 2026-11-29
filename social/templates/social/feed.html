@@ -1,0 +1,196 @@
+{% extends 'social/base.html' %}
+
+{% block title %}Feed — Connectly{% endblock %}
+
+{% block content %}
+<div class="feed-grid">
+    <!-- Left Navigation Sidebar -->
+    <aside class="feed-sidebar-left">
+        <div class="card sidebar-nav-card">
+            <div class="sidebar-user-pill">
+                <a href="{% url 'profile' user.username %}">
+                    {% if user.profile.profile_image %}
+                        <img src="{{ user.profile.profile_image.url }}" alt="{{ user.username }}" class="avatar-micro" style="width: 42px; height: 42px;">
+                    {% else %}
+                        <span class="avatar-initials-micro" style="width: 42px; height: 42px; font-size: 1rem;">{{ user.username|first|upper }}</span>
+                    {% endif %}
+                </a>
+                <div class="sidebar-user-info">
+                    <a href="{% url 'profile' user.username %}" class="name">{{ user.get_full_name|default:user.username }}</a>
+                    <div class="handle">@{{ user.username }}</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-links">
+                <a href="{% url 'feed' %}" class="sidebar-link active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>Feed</span>
+                </a>
+                <a href="{% url 'explore' %}" class="sidebar-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                    </svg>
+                    <span>Explore</span>
+                </a>
+                <a href="{% url 'create_post' %}" class="sidebar-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Create Post</span>
+                </a>
+                <a href="{% url 'profile' user.username %}" class="sidebar-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>My Profile</span>
+                </a>
+                <a href="{% url 'edit_profile' %}" class="sidebar-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span>Edit Profile</span>
+                </a>
+                <a href="{% url 'logout' %}" class="sidebar-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Center Column: Social Stream -->
+    <main class="feed-main-col">
+        <!-- Quick Create Post Card -->
+        <a href="{% url 'create_post' %}" class="card feed-quick-create" style="display: flex; text-decoration: none;">
+            {% if user.profile.profile_image %}
+                <img src="{{ user.profile.profile_image.url }}" alt="{{ user.username }}" class="avatar-micro" style="width: 36px; height: 36px;">
+            {% else %}
+                <span class="avatar-initials-micro" style="width: 36px; height: 36px; font-size: 0.85rem;">{{ user.username|first|upper }}</span>
+            {% endif %}
+            <div class="quick-create-input">What's on your mind, {{ user.username }}? Share a story or photo...</div>
+            <span class="btn btn-sm btn-primary">Post</span>
+        </a>
+
+        <!-- Posts List -->
+        {% if posts %}
+        <div class="posts-stream">
+            {% for post in posts %}
+            <article class="post-card" id="post-{{ post.id }}">
+                <!-- Post Header -->
+                <header class="post-header">
+                    <div class="post-author">
+                        <a href="{% url 'profile' post.user.username %}">
+                            {% if post.user.profile.profile_image %}
+                                <img src="{{ post.user.profile.profile_image.url }}" alt="{{ post.user.username }}" class="avatar-micro" style="width: 40px; height: 40px;">
+                            {% else %}
+                                <span class="avatar-initials-micro" style="width: 40px; height: 40px; font-size: 0.95rem;">{{ post.user.username|first|upper }}</span>
+                            {% endif %}
+                        </a>
+                        <div class="author-meta">
+                            <a href="{% url 'profile' post.user.username %}" class="author-name">@{{ post.user.username }}</a>
+                            <div class="post-date">{{ post.created_at|date:"M d, Y &bull; g:i A" }}</div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Caption -->
+                <div class="post-caption">{{ post.caption }}</div>
+
+                <!-- Post Image if available -->
+                {% if post.image %}
+                <div class="post-image-container">
+                    <img src="{{ post.image.url }}" alt="Post image by @{{ post.user.username }}" loading="lazy">
+                </div>
+                {% endif %}
+
+                <!-- Post Actions (Like Button with instant JS or POST fallback) -->
+                <footer class="post-actions">
+                    <form action="{% url 'like_post' post.id %}" method="POST" class="like-form" id="like-form-{{ post.id }}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-like {% if post.id in user_liked_ids %}liked{% endif %}" aria-label="Like post">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                            <span class="likes-counter">{{ post.total_likes }} {% if post.total_likes == 1 %}like{% else %}likes{% endif %}</span>
+                        </button>
+                    </form>
+
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                        Connectly Post
+                    </div>
+                </footer>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Proper Empty State -->
+        <div class="empty-state">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <h3>Your feed is quiet</h3>
+            <p>No posts published yet. Be the first to share an idea, image, or story with your peers!</p>
+            <a href="{% url 'create_post' %}" class="btn btn-primary">Create Your First Post</a>
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- Right Discovery Sidebar -->
+    <aside class="feed-sidebar-right">
+        <!-- User Stats Widget -->
+        <div class="card sidebar-widget">
+            <div class="widget-title">Your Stats</div>
+            <div style="display: flex; justify-content: space-around; text-align: center; margin-top: 0.5rem;">
+                <div>
+                    <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">{{ user.posts.count }}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Posts</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);">{{ user_profile.total_likes_received }}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Likes Received</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggested Users Widget -->
+        {% if suggested_users %}
+        <div class="card sidebar-widget">
+            <div class="widget-title">Discover People</div>
+            <div class="suggested-users-list">
+                {% for member in suggested_users %}
+                <div class="suggested-user-item">
+                    <div class="suggested-user-left">
+                        <a href="{% url 'profile' member.username %}">
+                            {% if member.profile.profile_image %}
+                                <img src="{{ member.profile.profile_image.url }}" alt="{{ member.username }}" class="avatar-micro" style="width: 34px; height: 34px;">
+                            {% else %}
+                                <span class="avatar-initials-micro" style="width: 34px; height: 34px; font-size: 0.8rem;">{{ member.username|first|upper }}</span>
+                            {% endif %}
+                        </a>
+                        <div class="suggested-meta">
+                            <a href="{% url 'profile' member.username %}" class="suggested-username">@{{ member.username }}</a>
+                            <div class="suggested-subtext">{{ member.num_posts }} {% if member.num_posts == 1 %}post{% else %}posts{% endif %}</div>
+                        </div>
+                    </div>
+                    <a href="{% url 'profile' member.username %}" class="btn btn-sm btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;">View</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
